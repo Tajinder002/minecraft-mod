@@ -37,6 +37,9 @@ public class KeyComboMod implements ClientModInitializer {
                     client.setScreen(new KeyComboScreen(null));
                 }
             }
+        });
+
+        ClientTickEvents.START_CLIENT_TICK.register(client -> {
             macroManager.tick(client);
         });
 

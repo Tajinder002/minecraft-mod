@@ -55,7 +55,7 @@ This project uses the standard Fabric/Gradle setup.
 The built mod jar will be in:
 
 ```
-build/libs/keycombo-1.0.0.jar
+build/libs/keycombo-1.0.1.jar
 ```
 
 > Note: building requires internet access to download Minecraft/Fabric dependencies (Maven repositories).
@@ -63,7 +63,7 @@ build/libs/keycombo-1.0.0.jar
 ## Install
 
 1. Install Fabric Loader for Minecraft 1.21.11.
-2. Put `fabric-api` and `keycombo-1.0.0.jar` into your `.minecraft/mods` folder.
+2. Put `fabric-api` and `keycombo-1.0.1.jar` into your `.minecraft/mods` folder.
 3. Launch Minecraft (Fabric profile).
 4. Press **K** in-game to configure your key combos.
 

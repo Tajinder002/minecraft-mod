@@ -61,11 +61,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v1.0.0-mc1.21.11"
+          TAG="v1.0.1-mc1.21.11"
           gh release delete "$TAG" --repo "${{ github.repository }}" --yes --cleanup-tag || true
           gh release create "$TAG" \
-            build/libs/keycombo-1.0.0.jar \
+            build/libs/keycombo-1.0.1.jar \
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
-            --title "KeyCombo v1.0.0 for Minecraft 1.21.11" \
-            --notes "Client-side Fabric mod for Minecraft 1.21.11. Press K to open the macro menu, bind one trigger key to multiple key/mouse actions, and set delay (ms) for each step. Requires Fabric API."
+            --title "KeyCombo v1.0.1 for Minecraft 1.21.11" \
+            --notes "Client-side Fabric mod for Minecraft 1.21.11. Press K to open the macro menu, bind one trigger key to multiple key/mouse actions, and set delay (ms) for each step. Requires Fabric API.
+- Easy mouse-button quick-pick (Left/Right/Middle click)
+- More reliable key execution"

@@ -1,9 +1,10 @@
 package com.tajinder.keycombo;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -16,30 +17,40 @@ public class MacroManager {
     private final List<RunningMacro> running = new ArrayList<>();
     private final Map<String, Boolean> wasTriggerDown = new HashMap<>();
 
-    /** Keys we pressed and need to release on the next tick. */
-    private final List<InputUtil.Key> pendingRelease = new ArrayList<>();
+    /** Keys we pressed and need to release after a short hold (ticks remaining). */
+    private final Map<InputUtil.Key, Integer> pendingRelease = new HashMap<>();
 
     public void tick(MinecraftClient client) {
-        // Release keys we tapped last tick
+        // Release keys whose hold time has expired
         if (!pendingRelease.isEmpty()) {
-            for (InputUtil.Key key : pendingRelease) {
+            List<InputUtil.Key> toRelease = new ArrayList<>();
+            for (Map.Entry<InputUtil.Key, Integer> entry : pendingRelease.entrySet()) {
+                int left = entry.getValue() - 1;
+                if (left <= 0) {
+                    toRelease.add(entry.getKey());
+                } else {
+                    entry.setValue(left);
+                }
+            }
+            for (InputUtil.Key key : toRelease) {
+                pendingRelease.remove(key);
                 safeSetPressed(key, false);
             }
-            pendingRelease.clear();
         }
 
         if (client.player == null) {
             // Not in-game: clear running macros and trigger states
             running.clear();
             wasTriggerDown.clear();
+            releaseAllPending();
             return;
         }
 
-        // Don't trigger or run macros while a screen is open (prevents firing in menus/chat)
+        // Don't trigger or run macros while a screen is open
         if (client.currentScreen != null) {
-            // but still release pending keys (already done above) and clear running
             running.clear();
             wasTriggerDown.clear();
+            releaseAllPending();
             return;
         }
 
@@ -55,7 +66,13 @@ public class MacroManager {
             if (macro.enabled && down && !wasDown) {
                 // rising edge
                 if (!isMacroRunning(macro.id) && macro.steps != null && !macro.steps.isEmpty()) {
-                    running.add(new RunningMacro(macro));
+                    running.add(new RunningMacro(macro, now));
+                    if (client.player != null) {
+                        client.player.sendMessage(
+                                Text.literal("KeyCombo: " + macro.name).formatted(Formatting.DARK_AQUA),
+                                true
+                        );
+                    }
                 }
             }
         }
@@ -78,7 +95,6 @@ public class MacroManager {
                 rm.index++;
                 rm.nextRunAtMs = now + Math.max(0, step.delayMs);
                 if (rm.index >= rm.macro.steps.size()) {
-                    // finished; will be removed next iteration when time passes or now
                     it.remove();
                 }
             }
@@ -107,10 +123,18 @@ public class MacroManager {
 
     private void tapKey(InputUtil.Key key) {
         if (key == null || key.equals(InputUtil.UNKNOWN_KEY)) return;
-        // Simulate a press: mark as pressed and increment click count, then release next tick.
+        // Simulate a press: mark as pressed and increment click count, then release after 2 ticks.
         safeOnKeyPressed(key);
         safeSetPressed(key, true);
-        pendingRelease.add(key);
+        // Hold for 2 ticks so the game reliably sees it.
+        pendingRelease.put(key, 2);
+    }
+
+    private void releaseAllPending() {
+        for (InputUtil.Key key : pendingRelease.keySet()) {
+            safeSetPressed(key, false);
+        }
+        pendingRelease.clear();
     }
 
     private void safeSetPressed(InputUtil.Key key, boolean pressed) {
@@ -132,7 +156,7 @@ public class MacroManager {
     public void clear() {
         running.clear();
         wasTriggerDown.clear();
-        pendingRelease.clear();
+        releaseAllPending();
     }
 
     private static class RunningMacro {
@@ -140,9 +164,9 @@ public class MacroManager {
         int index = 0;
         long nextRunAtMs;
 
-        RunningMacro(Macro macro) {
+        RunningMacro(Macro macro, long now) {
             this.macro = macro;
-            this.nextRunAtMs = System.currentTimeMillis(); // run first step immediately
+            this.nextRunAtMs = now; // run first step immediately
         }
     }
 }

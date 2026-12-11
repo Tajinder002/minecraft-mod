@@ -140,9 +140,12 @@ public class KeyComboScreen extends Screen {
             int y = listTop + i * ROW_HEIGHT;
 
             String triggerName = macro.triggerKey().getLocalizedText().getString();
-            String label = macro.name + "  [" + triggerName + "]  (" + macro.steps.size() + " steps)";
-            if (label.length() > 36) {
-                label = label.substring(0, 33) + "...";
+            boolean hasTrigger = !macro.triggerKey().equals(net.minecraft.client.util.InputUtil.UNKNOWN_KEY);
+            boolean hasSteps = macro.steps != null && !macro.steps.isEmpty();
+            String status = (!hasTrigger ? " [NO TRIGGER]" : "") + (!hasSteps ? " [NO STEPS]" : "");
+            String label = macro.name + "  [" + triggerName + "]  " + macro.steps.size() + " step(s)" + status;
+            if (label.length() > 42) {
+                label = label.substring(0, 39) + "...";
             }
             int color = macro.enabled ? 0xFFFFFF : 0x888888;
             context.drawTextWithShadow(this.textRenderer, label, listLeft + 42, y + 6, color);

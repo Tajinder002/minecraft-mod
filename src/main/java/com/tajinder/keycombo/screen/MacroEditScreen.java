@@ -164,8 +164,31 @@ public class MacroEditScreen extends Screen {
             if (stepScroll < max) { stepScroll++; scheduleRebuild(); }
         }).dimensions(scrollX, stepsTop + (VISIBLE_STEPS - 1) * STEP_ROW_H, 20, 20).build());
 
+        // Quick-pick buttons when capturing (makes mouse selection easy)
+        if (capturingTrigger || capturingStepIndex >= 0) {
+            int pickY = stepsTop + VISIBLE_STEPS * STEP_ROW_H + 8;
+            int px = centerX - 206;
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("Left Click"), btn -> {
+                applyCapturedKey(InputUtil.Type.MOUSE.createFromCode(GLFW.GLFW_MOUSE_BUTTON_LEFT));
+            }).dimensions(px, pickY, 74, 20).build());
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("Right Click"), btn -> {
+                applyCapturedKey(InputUtil.Type.MOUSE.createFromCode(GLFW.GLFW_MOUSE_BUTTON_RIGHT));
+            }).dimensions(px + 78, pickY, 78, 20).build());
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("Middle Click"), btn -> {
+                applyCapturedKey(InputUtil.Type.MOUSE.createFromCode(GLFW.GLFW_MOUSE_BUTTON_MIDDLE));
+            }).dimensions(px + 160, pickY, 82, 20).build());
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("Unbind").formatted(Formatting.RED), btn -> {
+                applyCapturedKey(InputUtil.UNKNOWN_KEY);
+            }).dimensions(px + 246, pickY, 54, 20).build());
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("Cancel"), btn -> {
+                capturingTrigger = false;
+                capturingStepIndex = -1;
+                scheduleRebuild();
+            }).dimensions(px + 304, pickY, 56, 20).build());
+        }
+
         // Add step / bottom buttons
-        int bottomY = stepsTop + VISIBLE_STEPS * STEP_ROW_H + 12;
+        int bottomY = stepsTop + VISIBLE_STEPS * STEP_ROW_H + 32;
         this.addDrawableChild(ButtonWidget.builder(Text.literal("+ Add Step"), btn -> {
             working.steps.add(new MacroStep());
             // scroll to show new step
@@ -189,15 +212,36 @@ public class MacroEditScreen extends Screen {
         if (capturingTrigger) {
             return Text.literal("> Press a key... <").formatted(Formatting.YELLOW);
         }
-        String name = working.triggerKey().getLocalizedText().getString();
-        return Text.literal(name);
+        InputUtil.Key k = working.triggerKey();
+        if (k.equals(InputUtil.UNKNOWN_KEY)) {
+            return Text.literal("[Click to set trigger]").formatted(Formatting.RED);
+        }
+        return Text.literal(k.getLocalizedText().getString());
     }
 
     private Text stepKeyLabel(int index, MacroStep step) {
         if (capturingStepIndex == index) {
             return Text.literal("> Press a key... <").formatted(Formatting.YELLOW);
         }
-        return Text.literal(step.toInputKey().getLocalizedText().getString());
+        InputUtil.Key k = step.toInputKey();
+        if (k.equals(InputUtil.UNKNOWN_KEY)) {
+            return Text.literal("[Click to set key]").formatted(Formatting.RED);
+        }
+        return Text.literal(k.getLocalizedText().getString());
+    }
+
+    private void applyCapturedKey(InputUtil.Key key) {
+        if (capturingTrigger) {
+            working.triggerKeyTranslationKey = key.getTranslationKey();
+            capturingTrigger = false;
+        } else if (capturingStepIndex >= 0 && capturingStepIndex < working.steps.size()) {
+            working.steps.get(capturingStepIndex).keyTranslationKey = key.getTranslationKey();
+            capturingStepIndex = -1;
+        } else {
+            capturingTrigger = false;
+            capturingStepIndex = -1;
+        }
+        scheduleRebuild();
     }
 
     private void commitDelayFields() {
@@ -287,10 +331,10 @@ public class MacroEditScreen extends Screen {
         context.drawTextWithShadow(this.textRenderer, Text.literal("Name:"), left, 34, 0xAAAAAA);
         context.drawTextWithShadow(this.textRenderer, Text.literal("Trigger Key:"), left, 60, 0xAAAAAA);
 
-        context.drawTextWithShadow(this.textRenderer, Text.literal("Steps (run in order):").formatted(Formatting.WHITE),
+        context.drawTextWithShadow(this.textRenderer, Text.literal("Steps (run in order, top to bottom):").formatted(Formatting.WHITE),
                 left, 82, 0xFFFFFF);
-        context.drawTextWithShadow(this.textRenderer, Text.literal("Delay (ms)").formatted(Formatting.GRAY),
-                left + 176, 82, 0xAAAAAA);
+        context.drawTextWithShadow(this.textRenderer, Text.literal("Delay after (ms)").formatted(Formatting.GRAY),
+                left + 160, 82, 0xAAAAAA);
 
         if (working.steps.isEmpty()) {
             context.drawCenteredTextWithShadow(this.textRenderer,
@@ -318,12 +362,12 @@ public class MacroEditScreen extends Screen {
 
         if (capturingTrigger || capturingStepIndex >= 0) {
             context.drawCenteredTextWithShadow(this.textRenderer,
-                    Text.literal("Press any key/mouse button to bind. Press ESC to unbind.").formatted(Formatting.GOLD),
-                    centerX, this.height - 20, 0xFFAA00);
+                    Text.literal("Press any keyboard key now, or use the buttons above for mouse clicks.").formatted(Formatting.GOLD),
+                    centerX, this.height - 14, 0xFFAA00);
         } else {
             context.drawCenteredTextWithShadow(this.textRenderer,
-                    Text.literal("Tip: ESC saves and goes back. Trigger = the one key you press.").formatted(Formatting.DARK_GRAY),
-                    centerX, this.height - 20, 0x777777);
+                    Text.literal("Tip: set Trigger Key, add steps, set delay for each step. ESC saves.").formatted(Formatting.DARK_GRAY),
+                    centerX, this.height - 14, 0x777777);
         }
     }
 }
