@@ -6,8 +6,12 @@ on:
       - arena/34893a8c-minecraft-mod
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
     runs-on: ubuntu-latest
 
     steps:
@@ -31,18 +35,20 @@ jobs:
           set -o pipefail
           ./gradlew build --stacktrace 2>&1 | tee build.log
 
-      - name: Upload build log on failure
+      - name: Save build failure log
         if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log
-          path: |
-            build.log
-            build/reports/**
-            build/test-results/**
-          if-no-files-found: warn
+        run: |
+          tail -250 build.log > BUILD_FAILURE.log || true
+          echo "===FAILURE_TAIL===" >> BUILD_FAILURE.log
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f BUILD_FAILURE.log
+          git commit -m "CI: add build failure log [skip ci]" || true
+          git pull --rebase origin arena/34893a8c-minecraft-mod || true
+          git push origin HEAD:arena/34893a8c-minecraft-mod || true
 
       - name: Upload built jars
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: keycombo-mod-jar
