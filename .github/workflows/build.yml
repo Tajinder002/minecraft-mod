@@ -68,6 +68,4 @@ jobs:
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
             --title "KeyCombo v1.0.1 for Minecraft 1.21.11" \
-            --notes "Client-side Fabric mod for Minecraft 1.21.11. Press K to open the macro menu, bind one trigger key to multiple key/mouse actions, and set delay (ms) for each step. Requires Fabric API.
-- Easy mouse-button quick-pick (Left/Right/Middle click)
-- More reliable key execution"
+            --notes "Client-side Fabric mod for Minecraft 1.21.11. Press K to open the macro menu, bind one trigger key to multiple key/mouse actions, and set delay (ms) for each step. Requires Fabric API. Includes easy mouse-button quick-pick (Left/Right/Middle click) and more reliable key execution."
