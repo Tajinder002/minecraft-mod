@@ -3,10 +3,12 @@ package com.tajinder.keycombo.screen;
 import com.tajinder.keycombo.KeyComboMod;
 import com.tajinder.keycombo.Macro;
 import com.tajinder.keycombo.MacroStep;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -214,9 +216,10 @@ public class MacroEditScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyInput keyInput) {
         if (capturingTrigger || capturingStepIndex >= 0) {
-            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            InputUtil.Key key = InputUtil.fromKeyCode(keyInput);
+            if (key.getCode() == GLFW.GLFW_KEY_ESCAPE) {
                 // Unbind
                 if (capturingTrigger) {
                     working.triggerKeyTranslationKey = InputUtil.UNKNOWN_KEY.getTranslationKey();
@@ -232,7 +235,6 @@ public class MacroEditScreen extends Screen {
                 return true;
             }
 
-            InputUtil.Key key = InputUtil.fromKeyCode(keyCode, scanCode);
             if (capturingTrigger) {
                 working.triggerKeyTranslationKey = key.getTranslationKey();
                 capturingTrigger = false;
@@ -245,19 +247,19 @@ public class MacroEditScreen extends Screen {
             scheduleRebuild();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(keyInput);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
         if (capturingTrigger || capturingStepIndex >= 0) {
             // Let widgets handle the click first (so buttons/fields still work).
-            boolean handled = super.mouseClicked(mouseX, mouseY, button);
+            boolean handled = super.mouseClicked(click, doubled);
             if (handled) {
                 return true;
             }
             // Click was on empty space while capturing: treat as mouse-button bind.
-            InputUtil.Key key = InputUtil.Type.MOUSE.createFromCode(button);
+            InputUtil.Key key = InputUtil.Type.MOUSE.createFromCode(click.button());
             if (capturingTrigger) {
                 working.triggerKeyTranslationKey = key.getTranslationKey();
                 capturingTrigger = false;
@@ -270,7 +272,7 @@ public class MacroEditScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override
