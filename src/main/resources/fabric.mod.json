@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "keycombo",
+	"version": "${version}",
+	"name": "KeyCombo",
+	"description": "Bind one key to a sequence of multiple key presses with custom delays. Press K to open the macro menu.",
+	"authors": [
+		"Tajinder"
+	],
+	"contact": {
+		"sources": "https://github.com/Tajinder002/minecraft-mod"
+	},
+	"license": "MIT",
+	"icon": "assets/keycombo/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.tajinder.keycombo.KeyComboMod"
+		]
+	},
+	"mixins": [
+	],
+	"depends": {
+		"fabricloader": ">=0.16.7",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
