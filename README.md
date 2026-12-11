@@ -40,7 +40,7 @@ When editing a macro:
 ## Requirements
 
 - Minecraft **1.21.11**
-- [Fabric Loader](https://fabricmc.net/) **0.16.7+**
+- [Fabric Loader](https://fabricmc.net/) (any version that supports Minecraft 1.21.11)
 - [Fabric API](https://modrinth.com/mod/fabric-api) (for 1.21.11)
 - Java **21**
 
