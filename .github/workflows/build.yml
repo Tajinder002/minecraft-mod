@@ -1,0 +1,38 @@
+name: Build KeyCombo Mod
+
+on:
+  push:
+    branches:
+      - arena/34893a8c-minecraft-mod
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build with Gradle
+        run: ./gradlew build --stacktrace
+
+      - name: Upload built jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: keycombo-mod-jar
+          path: |
+            build/libs/*.jar
+          if-no-files-found: error
