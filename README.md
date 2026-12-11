@@ -39,9 +39,9 @@ When editing a macro:
 
 ## Requirements
 
-- Minecraft **1.21.1**
+- Minecraft **1.21.11**
 - [Fabric Loader](https://fabricmc.net/) **0.16.7+**
-- [Fabric API](https://modrinth.com/mod/fabric-api) (for 1.21.1)
+- [Fabric API](https://modrinth.com/mod/fabric-api) (for 1.21.11)
 - Java **21**
 
 ## Build (make the `.jar`)
@@ -62,7 +62,7 @@ build/libs/keycombo-1.0.0.jar
 
 ## Install
 
-1. Install Fabric Loader for Minecraft 1.21.1.
+1. Install Fabric Loader for Minecraft 1.21.11.
 2. Put `fabric-api` and `keycombo-1.0.0.jar` into your `.minecraft/mods` folder.
 3. Launch Minecraft (Fabric profile).
 4. Press **K** in-game to configure your key combos.
